@@ -17,7 +17,7 @@ int main(void) {
 	for (uint64_t i = inf; i <= sup; ++i) {
 		const bool p = predicate(static_cast<uint32_t>(i));
 
-		if (p) {
+		if (not p) {
 			failed.push_back(i);
 		}
 	}
