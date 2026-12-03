@@ -11,8 +11,10 @@ bool is_palindrome(uint32_t x) {
 	int i = 0;
 	do {
 		y = (y << 1) | (x & 1);
+
 		++i;
-	} while (i < 32);
+		x = x >> 1;
+	} while (i < 32 and x > 0);
 
 	return x == y;
 }
@@ -41,11 +43,7 @@ int main(void) {
 	}
 	monitor.stop();
 
-	std::cout
-		<< "There are "
-		<< n_palindrome_numbers
-		<< " in [0..2**32)"
-		<< std::endl;
+	std::cout << "There are " << n_palindrome_numbers << " in 32-bit unsigned integers" << std::endl;
 
 	return 0;
 }
