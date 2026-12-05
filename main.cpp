@@ -1,20 +1,19 @@
 #include <limits>
 #include <iostream>
-
-#define PROCESS_MONITOR_IMPL
-#include "ProcessMonitor.hpp"
+#include "Monitor.hpp"
 
 
-bool is_palindrome(uint32_t x) {
+bool is_palindrome(const uint32_t x) {
+	uint32_t x_bits = x;
 	uint32_t y = 0;
 
 	int i = 0;
 	do {
-		y = (y << 1) | (x & 1);
+		y = (y << 1) | (x_bits & 1);
 
 		++i;
-		x = x >> 1;
-	} while (i < 32 and x > 0);
+		x_bits = x_bits >> 1;
+	} while (i < 32 and x_bits > 0);
 
 	return x == y;
 }
@@ -26,22 +25,24 @@ int main(void) {
 	constexpr uint64_t total_elements_to_be_processed { sup - inf };
 	uint64_t n_palindrome_numbers = 0;
 
-	ProcessMonitor monitor(
+	ProgressMonitor monitor(
 		total_elements_to_be_processed,
-		2.0f,
-		1000,
-		false
+		std::chrono::duration<double>(2.0),
+		10000
 	);
 
-	monitor.start();
 	for (uint64_t i = inf; i <= sup; ++i) {
 		if (is_palindrome(static_cast<uint32_t>(i))) {
 			++n_palindrome_numbers;
 		}
 
-		monitor.update();
+		const bool log = monitor.update();
+		if (log) {
+			std::cout << "Completed " << monitor.get_progress_percentage() << "\% - ETA";
+			print_formatted_duration(std::cout, *monitor.get_eta());
+			std::cout << std::endl;
+		}
 	}
-	monitor.stop();
 
 	std::cout << "There are " << n_palindrome_numbers << " in 32-bit unsigned integers" << std::endl;
 
