@@ -1,46 +1,6 @@
 #include "Monitor.hpp"
 
 
-void
-print_formatted_duration(std::ostream &out, const std::chrono::duration<double> delta_t) {
-	constexpr std::size_t SECONDS_IN_A_MINUTE = 60;
-	constexpr std::size_t SECONDS_IN_AN_HOUR  = 60  * SECONDS_IN_A_MINUTE;
-	constexpr std::size_t SECONDS_IN_A_DAY    = 24  * SECONDS_IN_AN_HOUR;
-	constexpr std::size_t SECONDS_IN_A_YEAR   = 365 * SECONDS_IN_A_DAY;
-
-	std::size_t seconds = static_cast<std::size_t>(delta_t.count());
-
-	if (seconds >= SECONDS_IN_A_YEAR) {
-		// For some combinatorial tasks, it's possible that an ETA exceeds the year
-		// I won't ever complete such tasks, but I decided to add this case anyways
-		// because I want to inform the user about the time scale of his computation
-		const auto years = seconds / SECONDS_IN_A_YEAR;
-		out << years << "y ";
-		seconds -= years * SECONDS_IN_A_YEAR;
-	}
-
-	if (seconds >= SECONDS_IN_A_DAY) {
-		const auto days = seconds / SECONDS_IN_A_DAY;
-		out << days << "d ";
-		seconds -= days * SECONDS_IN_A_DAY;
-	}
-
-	if (seconds >= SECONDS_IN_AN_HOUR) {
-		const auto hours = seconds / SECONDS_IN_AN_HOUR;
-		out << hours << "h ";
-		seconds -= hours * SECONDS_IN_AN_HOUR;
-	}
-
-	if (seconds >= SECONDS_IN_A_MINUTE) {
-		const auto minutes = seconds / SECONDS_IN_A_MINUTE;
-		out << minutes << "m ";
-		seconds -= minutes * SECONDS_IN_A_MINUTE;
-	}
-
-	out << seconds << "s";
-}
-
-
 ProgressMonitor::ProgressMonitor(std::size_t total_elements, TimeDelta update_interval, std::size_t loop_divisions)
 	: m_total_elements(total_elements)
 	, m_update_interval(update_interval)

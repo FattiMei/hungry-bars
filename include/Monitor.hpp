@@ -3,11 +3,7 @@
 
 
 #include <chrono>
-#include <ostream>
 #include <optional>
-
-
-void print_formatted_duration(std::ostream &out, const std::chrono::duration<double> delta_t);
 
 
 class ProgressMonitor {
