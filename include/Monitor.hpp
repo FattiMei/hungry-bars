@@ -15,7 +15,8 @@ public:
 	ProgressMonitor(
 		std::size_t total_elements,
 		TimeDelta   update_interval,
-		std::size_t loop_divisions = 1UL
+		std::size_t loop_divisions = 1UL,
+		double      alpha = 0.25
 	);
 
 	bool update();
@@ -32,6 +33,7 @@ private:
 	std::size_t m_completed_elements;
 	std::size_t m_modulo_counter;
 	std::optional<TimeDelta> m_eta;
+	const double m_alpha;
 
 	TimePoint m_last_tp;
 	std::size_t m_clicks_since_last_tp;

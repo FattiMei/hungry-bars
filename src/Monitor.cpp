@@ -1,13 +1,19 @@
 #include "Monitor.hpp"
 
 
-ProgressMonitor::ProgressMonitor(std::size_t total_elements, TimeDelta update_interval, std::size_t loop_divisions)
+ProgressMonitor::ProgressMonitor(
+	std::size_t total_elements,
+	TimeDelta update_interval,
+	std::size_t loop_divisions,
+	double alpha)
+
 	: m_total_elements(total_elements)
 	, m_update_interval(update_interval)
 	, m_loop_divisions(loop_divisions)
 	, m_completed_elements(0)
 	, m_modulo_counter(m_loop_divisions)
 	, m_eta(std::nullopt)
+	, m_alpha(alpha)
 	, m_last_tp(Clock::now())
 	, m_clicks_since_last_tp(0) {
 }
@@ -29,7 +35,12 @@ ProgressMonitor::update() {
 			const uint64_t items_left = m_total_elements - m_completed_elements;
 			const TimeDelta eta { items_left / items_per_second };
 
-			m_eta = eta;
+			if (m_eta.has_value()) {
+				m_eta = m_alpha*eta + (1.0-m_alpha)*(*m_eta);
+			} else {
+				m_eta = eta;
+			}
+
 			m_last_tp = tp;
 			m_clicks_since_last_tp = 0;
 
