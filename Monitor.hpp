@@ -3,7 +3,12 @@
 
 
 #include <chrono>
+#include <string>
 #include <optional>
+
+
+std::string format_duration(std::chrono::duration<double> delta_t);
+std::string format_percentage(double p);
 
 
 class ProgressMonitor {

@@ -1,66 +1,7 @@
 #include <format>
 #include <limits>
-#include <cassert>
-#include <sstream>
 #include <iostream>
 #include "Monitor.hpp"
-
-
-std::string
-format_duration(std::chrono::duration<double> delta_t) {
-	constexpr std::size_t SECONDS_IN_A_MINUTE = 60;
-	constexpr std::size_t SECONDS_IN_AN_HOUR  = 60  * SECONDS_IN_A_MINUTE;
-	constexpr std::size_t SECONDS_IN_A_DAY    = 24  * SECONDS_IN_AN_HOUR;
-	constexpr std::size_t SECONDS_IN_A_YEAR   = 365 * SECONDS_IN_A_DAY;
-
-	std::basic_stringstream<char> out;
-	std::size_t seconds = static_cast<std::size_t>(delta_t.count());
-
-	if (seconds >= SECONDS_IN_A_YEAR) {
-		// For some combinatorial tasks, it's possible that an ETA exceeds the year
-		// I won't ever complete such tasks, but I decided to add this case anyways
-		// because I want to inform the user about the time scale of his computation
-		const auto years = seconds / SECONDS_IN_A_YEAR;
-		out << years << "y ";
-		seconds -= years * SECONDS_IN_A_YEAR;
-	}
-
-	if (seconds >= SECONDS_IN_A_DAY) {
-		const auto days = seconds / SECONDS_IN_A_DAY;
-		out << days << "d ";
-		seconds -= days * SECONDS_IN_A_DAY;
-	}
-
-	if (seconds >= SECONDS_IN_AN_HOUR) {
-		const auto hours = seconds / SECONDS_IN_AN_HOUR;
-		out << hours << "h ";
-		seconds -= hours * SECONDS_IN_AN_HOUR;
-	}
-
-	if (seconds >= SECONDS_IN_A_MINUTE) {
-		const auto minutes = seconds / SECONDS_IN_A_MINUTE;
-		out << minutes << "m ";
-		seconds -= minutes * SECONDS_IN_A_MINUTE;
-	}
-
-	out << seconds << "s";
-
-	return out.str();
-}
-
-
-std::string
-format_percentage(double p) {
-	if (p >= 0.0 and p <= 100.0) {
-		const std::string formatted_number = std::format("{:.2f}", p);
-		assert(formatted_number.length() >= 3);
-
-		return formatted_number.substr(0, 4);
-	}
-
-	return std::format("{}", p);
-}
-
 
 
 bool is_palindrome(const uint32_t x) {
@@ -77,6 +18,11 @@ bool is_palindrome(const uint32_t x) {
 
 	return x == y;
 }
+
+
+// this was obtained by reverse engineering the st terminal
+// thank you @lechebs
+const char* DELETE_LINE_SEQ = "\033[M\r";
 
 
 int main(void) {
@@ -99,6 +45,7 @@ int main(void) {
 		const bool log = monitor.update();
 		if (log) {
 			std::cout
+				<< DELETE_LINE_SEQ
 				<< std::format("Completed {} \% - ETA {}",
 				               format_percentage(monitor.get_progress_percentage()),
 				               format_duration(*monitor.get_eta()))
