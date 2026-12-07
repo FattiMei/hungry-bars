@@ -1,4 +1,5 @@
 #include "Monitor.hpp"
+#include <cmath>
 #include <format>
 #include <cassert>
 #include <sstream>
@@ -11,7 +12,7 @@ format_duration(std::chrono::duration<double> delta_t) {
 	constexpr std::size_t SECONDS_IN_A_DAY    = 24  * SECONDS_IN_AN_HOUR;
 	constexpr std::size_t SECONDS_IN_A_YEAR   = 365 * SECONDS_IN_A_DAY;
 
-	std::basic_stringstream<char> out;
+	std::basic_ostringstream<char> out;
 	std::size_t seconds = static_cast<std::size_t>(delta_t.count());
 
 	if (seconds >= SECONDS_IN_A_YEAR) {
@@ -50,6 +51,11 @@ format_duration(std::chrono::duration<double> delta_t) {
 std::string
 format_percentage(double p) {
 	if (p >= 0.0 and p <= 100.0) {
+		// this removes the -0.0 case
+		p = std::abs(p);
+
+		// this could be replaced by a string_stream operation
+		// removing the need of std::format
 		const std::string formatted_number = std::format("{:.2f}", p);
 		assert(formatted_number.length() >= 3);
 
@@ -57,6 +63,29 @@ format_percentage(double p) {
 	}
 
 	return std::format("{}", p);
+}
+
+
+std::string
+format_bar(double percentage, int bar_elements) {
+	constexpr char BLANK = '.';
+	constexpr char FILL  = '#';
+
+	std::string buf;
+	buf.reserve(bar_elements + 2);
+	std::basic_ostringstream<char> out(std::move(buf));
+
+	out << '[';
+
+	const int threshold = static_cast<int>(std::floor(percentage * bar_elements / 100.0));
+	for (int i = 0; i < bar_elements; ++i) {
+		const char c = (i < threshold) ? FILL : BLANK;
+		out << c;
+	}
+
+	out << ']';
+
+	return out.str();
 }
 
 

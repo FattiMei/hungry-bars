@@ -25,6 +25,8 @@ bool is_palindrome(const uint32_t x) {
 const char* DELETE_LINE_SEQ = "\033[M\r";
 
 
+// This demo program counts how many 32-bit unsigned integers are palindrome (in base 2).
+// Uses the ProgressMonitor class to inform the user about the progress and estimated time to completion.
 int main(void) {
 	constexpr uint64_t inf { 0 };
 	constexpr uint64_t sup { std::numeric_limits<uint32_t>::max() };
@@ -44,10 +46,13 @@ int main(void) {
 
 		const bool log = monitor.update();
 		if (log) {
+			const auto p = monitor.get_progress_percentage();
+
 			std::cout
 				<< DELETE_LINE_SEQ
-				<< std::format("Completed {} \% - ETA {}",
-				               format_percentage(monitor.get_progress_percentage()),
+				<< std::format("{} {} \% - ETA {}",
+				               format_bar(p, 20),
+				               format_percentage(p),
 				               format_duration(*monitor.get_eta()));
 
 			std::flush(std::cout);
@@ -55,6 +60,7 @@ int main(void) {
 	}
 
 	std::cout
+		<< std::endl
 		<< std::format("There are {} in 32-bit unsigned integers", n_palindrome_numbers)
 		<< std::endl;
 

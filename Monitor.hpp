@@ -9,6 +9,7 @@
 
 std::string format_duration(std::chrono::duration<double> delta_t);
 std::string format_percentage(double p);
+std::string format_bar(double percentage, int bar_elements);
 
 
 class ProgressMonitor {
