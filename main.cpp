@@ -48,8 +48,9 @@ int main(void) {
 				<< DELETE_LINE_SEQ
 				<< std::format("Completed {} \% - ETA {}",
 				               format_percentage(monitor.get_progress_percentage()),
-				               format_duration(*monitor.get_eta()))
-				<< std::endl;
+				               format_duration(*monitor.get_eta()));
+
+			std::flush(std::cout);
 		}
 	}
 
