@@ -3,13 +3,13 @@
 
 
 #include <chrono>
-#include <string>
+#include <ostream>
 #include <optional>
 
 
-std::string format_duration(std::chrono::duration<double> delta_t);
-std::string format_percentage(double p);
-std::string format_bar(double percentage, int bar_elements);
+void print_duration  (std::ostream &out, std::chrono::duration<double> delta_t);
+void print_percentage(std::ostream &out, double percentage);
+void print_bar       (std::ostream &out, double percentage, int n_bar_elements);
 
 
 class ProgressMonitor {

@@ -1,4 +1,3 @@
-#include <format>
 #include <limits>
 #include <iostream>
 #include "Monitor.hpp"
@@ -48,20 +47,19 @@ int main(void) {
 		if (log) {
 			const auto p = monitor.get_progress_percentage();
 
-			std::cout
-				<< DELETE_LINE_SEQ
-				<< std::format("{} {} \% - ETA {}",
-				               format_bar(p, 20),
-				               format_percentage(p),
-				               format_duration(*monitor.get_eta()));
+			std::cout << DELETE_LINE_SEQ;
+			print_bar(std::cout, p, 20);
+			std::cout << " ";
+			print_percentage(std::cout, p);
+			std::cout << " - ETA ";
+			print_duration(std::cout, *monitor.get_eta());
 
 			std::flush(std::cout);
 		}
 	}
 
 	std::cout
-		<< std::endl
-		<< std::format("There are {} in 32-bit unsigned integers", n_palindrome_numbers)
+		<< "\nThere are " << n_palindrome_numbers << " palindromes in u32"
 		<< std::endl;
 
 	return 0;

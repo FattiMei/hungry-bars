@@ -1,18 +1,17 @@
 #include "Monitor.hpp"
 #include <cmath>
-#include <format>
-#include <cassert>
+#include <iomanip>
 #include <sstream>
+#include <cassert>
 
 
-std::string
-format_duration(std::chrono::duration<double> delta_t) {
+void
+print_duration(std::ostream &out, std::chrono::duration<double> delta_t) {
 	constexpr std::size_t SECONDS_IN_A_MINUTE = 60;
 	constexpr std::size_t SECONDS_IN_AN_HOUR  = 60  * SECONDS_IN_A_MINUTE;
 	constexpr std::size_t SECONDS_IN_A_DAY    = 24  * SECONDS_IN_AN_HOUR;
 	constexpr std::size_t SECONDS_IN_A_YEAR   = 365 * SECONDS_IN_A_DAY;
 
-	std::basic_ostringstream<char> out;
 	std::size_t seconds = static_cast<std::size_t>(delta_t.count());
 
 	if (seconds >= SECONDS_IN_A_YEAR) {
@@ -43,49 +42,38 @@ format_duration(std::chrono::duration<double> delta_t) {
 	}
 
 	out << seconds << "s";
-
-	return out.str();
 }
 
 
-std::string
-format_percentage(double p) {
-	if (p >= 0.0 and p <= 100.0) {
-		// this removes the -0.0 case
-		p = std::abs(p);
-
-		// this could be replaced by a string_stream operation
-		// removing the need of std::format
-		const std::string formatted_number = std::format("{:.2f}", p);
-		assert(formatted_number.length() >= 3);
-
-		return formatted_number.substr(0, 4);
+void
+print_percentage(std::ostream &out, double p) {
+	if (p < 0.0 or p >= 100.0) {
+		out << p << " %";
+		return;
 	}
 
-	return std::format("{}", p);
+	p = std::abs(p);
+	std::ostringstream ss;
+	ss << std::fixed << std::setprecision(2) << p;
+
+	out << ss.str().substr(0,4) << " %";
 }
 
 
-std::string
-format_bar(double percentage, int bar_elements) {
+void
+print_bar(std::ostream &out, double percentage, int n_bar_elements) {
 	constexpr char BLANK = '.';
 	constexpr char FILL  = '#';
-
-	std::string buf;
-	buf.reserve(bar_elements + 2);
-	std::basic_ostringstream<char> out(std::move(buf));
+	const int threshold = static_cast<int>(std::floor(percentage * n_bar_elements / 100.0));
 
 	out << '[';
 
-	const int threshold = static_cast<int>(std::floor(percentage * bar_elements / 100.0));
-	for (int i = 0; i < bar_elements; ++i) {
+	for (int i = 0; i < n_bar_elements; ++i) {
 		const char c = (i < threshold) ? FILL : BLANK;
 		out << c;
 	}
 
 	out << ']';
-
-	return out.str();
 }
 
 
