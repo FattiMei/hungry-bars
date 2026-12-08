@@ -36,8 +36,9 @@ int main(int argc, char* argv[]) {
 	// It's important to print log counter to prevent DCE on the monitor class
 	std::cout
 		<< "{\n"
-		<< "\ttotal_time_s: " << delta_t.count() << ",\n"
-		<< "\tlog_counter: "  << log_counter     << ",\n"
+		<< "\t  \"loop_divisions\": " << k               << "\n"
+		<< "\t, \"total_time_s\"  : " << delta_t.count() << "\n"
+		<< "\t, \"log_counter\"   : " << log_counter     << "\n"
 		<< "}"
 		<< std::endl;
 
