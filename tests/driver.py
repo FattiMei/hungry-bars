@@ -6,7 +6,10 @@ import numpy as np
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(
+        prog='driver',
+        description='runs the data collection and prints results to stdout'
+    )
     parser.add_argument('executable', type=str)
     parser.add_argument('-N'        , type=int, default=1_000_000)
     parser.add_argument('-nsamples' , type=int, default=100)
@@ -18,12 +21,18 @@ if __name__ == '__main__':
     nsamples   = args.nsamples
     shuffle    = args.shuffle
 
-    number_of_updates = np.linspace(1, N, nsamples)
-    loop_divisions = np.floor(N / number_of_updates)
-    assert(len(loop_divisions) == nsamples)
+    # the generation of loop divisions is critical
+    # I need to generate k such that floor(N/k) is uniformely
+    # distributed in the set { floor(N/m) for m in range(1,N+2) }
+    divisors = np.arange(1, N+2)
+    logic_evaluations = np.floor(N / divisors)
+    _, divisors_indices = np.unique(logic_evaluations, return_index=True)
+    loop_divisions_candidates = divisors[divisors_indices]
+    loop_divisions = np.random.choice(loop_divisions_candidates, size=nsamples)
 
-    if args.shuffle:
-        np.random.shuffle(loop_divisions)
+    if not args.shuffle:
+        loop_divisions = np.sort(loop_divisions)[::-1]
+    assert(len(loop_divisions) == nsamples)
 
     decoder = json.JSONDecoder()
     csv = {}
@@ -47,8 +56,9 @@ if __name__ == '__main__':
 
             csv[label][i] = val
 
-    print(','.join(csv.keys()))
     columns = [csv[label] for label in csv.keys()]
+
+    print(','.join(csv.keys()))
     for row in zip(*columns):
         print(
             ','.join(
