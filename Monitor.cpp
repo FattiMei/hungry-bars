@@ -91,14 +91,14 @@ ProgressMonitor::ProgressMonitor(
 	, m_eta(std::nullopt)
 	, m_alpha(alpha)
 	, m_last_tp(Clock::now())
-	, m_clicks_since_last_tp(0) {
+	, m_updates_since_last_tp(0) {
 }
 
 
 bool
 ProgressMonitor::update() {
 	++m_completed_elements;
-	++m_clicks_since_last_tp;
+	++m_updates_since_last_tp;
 
 	if (--m_modulo_counter == 0) {
 		m_modulo_counter = m_loop_divisions;
@@ -107,7 +107,7 @@ ProgressMonitor::update() {
 		const TimeDelta delta_t = tp - m_last_tp;
 
 		if (delta_t >= m_update_interval) {
-			const double items_per_second = m_clicks_since_last_tp / delta_t.count();
+			const double items_per_second = m_updates_since_last_tp / delta_t.count();
 			const uint64_t items_left = m_total_elements - m_completed_elements;
 			const TimeDelta eta { items_left / items_per_second };
 
@@ -118,7 +118,7 @@ ProgressMonitor::update() {
 			}
 
 			m_last_tp = tp;
-			m_clicks_since_last_tp = 0;
+			m_updates_since_last_tp = 0;
 
 			return true;
 		}

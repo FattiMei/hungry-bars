@@ -42,7 +42,7 @@ private:
 	const double m_alpha;
 
 	TimePoint m_last_tp;
-	std::size_t m_clicks_since_last_tp;
+	std::size_t m_updates_since_last_tp;
 };
 
 

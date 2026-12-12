@@ -44,6 +44,10 @@ int main(int argc, char* argv[]) {
 	// I'm using a clock internal to the application to remove as much overhead as possible
 	const auto t_start = std::chrono::steady_clock::now();
 	for (std::size_t i = 0; i < N; ++i) {
+		// I'm relying on the fact that the Monitor class is defined
+		// in another translation unit, so the compiler can't tell
+		// if `monitor.update()` has some side effects and doesn't
+		// DCE this instruction
 		const bool needs_log = monitor.update();
 
 		if (needs_log) {
@@ -58,19 +62,16 @@ int main(int argc, char* argv[]) {
 	const auto energy = sensor->joules(sensor_start_state, sensor_end_state);
 #endif
 
-	// This information will be collected by a python script, I could use JSON
-	// It's important to print log counter to prevent DCE on the monitor class
+	// This information will be collected by a python script
+	// I fancy JSON for the output format instead of a CSV
 	std::cout
-		<< "{\n"
+		<< "{"                                            << "\n"
 		<< "\t  \"loop_divisions\" : " << k               << "\n"
 		<< "\t, \"monitor_updates\": " << monitor_updates << "\n"
 		<< "\t, \"total_time_s\"   : " << delta_t.count() << "\n"
-
 #if PMT_SUPPORT
 		<< "\t, \"energy_joules\"  : " << energy          << "\n"
 #endif
-
-		<< "\t, \"log_counter\"    : " << log_counter     << "\n"
 		<< "}"
 		<< std::endl;
 
